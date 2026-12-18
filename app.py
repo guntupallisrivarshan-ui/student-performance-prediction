@@ -2,116 +2,118 @@
 import streamlit as st
 import pandas as pd
 import joblib
-import json
 
+# Page configuration
 st.set_page_config(
     page_title="Student Performance Predictor",
     page_icon="🎓",
     layout="centered"
 )
 
-# Load model and metadata
-model = joblib.load("student_performance_model.pkl")
+# Load trained model
+@st.cache_resource
+def load_model():
+    return joblib.load("student_performance_model.pkl")
 
-with open("metadata.json") as f:
-    metadata = json.load(f)
+model = load_model()
 
 # Custom styling
 st.markdown("""
 <style>
-    .block-container {
-        max-width: 900px;
-        padding-top: 2rem;
-        padding-bottom: 3rem;
-    }
-    .main-title {
-        text-align: center;
-        font-size: 34px;
-        font-weight: 750;
-    }
-    .sub-title {
-        text-align: center;
-        color: gray;
-        margin-bottom: 25px;
-    }
-    div.stButton > button,
-    div.stFormSubmitButton > button {
-        width: 100%;
-        height: 48px;
-        border-radius: 10px;
-        font-weight: bold;
-    }
+.main {
+    background-color: #f5f7fb;
+}
+h1 {
+    text-align: center;
+    color: #173b68;
+}
+.subtitle {
+    text-align: center;
+    color: #64748b;
+    font-size: 17px;
+}
+.stButton button {
+    width: 100%;
+    background-color: #1769aa;
+    color: white;
+    font-weight: bold;
+    border-radius: 10px;
+    height: 48px;
+}
 </style>
 """, unsafe_allow_html=True)
 
 # Header
+st.title("🎓 Student Performance Predictor")
 st.markdown(
-    '<div class="main-title">🎓 Student Performance Predictor</div>',
-    unsafe_allow_html=True
-)
-st.markdown(
-    '<div class="sub-title">AI-powered student academic result prediction</div>',
+    '<p class="subtitle">Predict student academic performance using Machine Learning</p>',
     unsafe_allow_html=True
 )
 
 st.divider()
 
-st.info(
-    "Enter the student's details below to predict the likely academic result."
+st.subheader("Enter Student Details")
+
+# Five input features
+age = st.number_input(
+    "1. Student Age",
+    min_value=15,
+    max_value=22,
+    value=17
 )
 
-# Input form
-values = {}
+studytime = st.number_input(
+    "2. Study Time (Scale 1–4)",
+    min_value=1,
+    max_value=4,
+    value=2
+)
 
-with st.form("student_form"):
+failures = st.number_input(
+    "3. Past Class Failures",
+    min_value=0,
+    max_value=3,
+    value=0
+)
 
-    st.subheader("👤 Student Information")
+absences = st.number_input(
+    "4. Number of Absences",
+    min_value=0,
+    max_value=93,
+    value=0
+)
 
-    cols = st.columns(2)
+previous_marks = st.number_input(
+    "5. Previous Marks (Out of 100)",
+    min_value=1,
+    max_value=100,
+    value=50
+)
 
-    for i, (name, info) in enumerate(metadata.items()):
-        with cols[i % 2]:
-            if info["type"] == "category":
-                values[name] = st.selectbox(
-                    name.replace("_", " ").title(),
-                    info["options"]
-                )
-            else:
-                values[name] = st.number_input(
-                    name.replace("_", " ").title(),
-                    min_value=info["min"],
-                    max_value=info["max"],
-                    value=info["default"]
-                )
-
-    st.divider()
-
-    submitted = st.form_submit_button(
-        "🔍 Predict Student Result",
-        type="primary"
-    )
+st.divider()
 
 # Prediction
-if submitted:
+if st.button("Predict Student Performance"):
 
-    input_data = pd.DataFrame([values])
+    input_data = pd.DataFrame([{
+        "age": age,
+        "studytime": studytime,
+        "failures": failures,
+        "absences": absences,
+        "Previous_Marks": previous_marks
+    }])
 
     prediction = model.predict(input_data)[0]
 
-    st.divider()
-    st.subheader("📊 Prediction Result")
+    st.subheader("Prediction Result")
 
     if prediction == 1:
-        st.success("### PASS\nThe student is predicted to pass.")
+        st.success("PASS 🎉")
+        st.write("The model predicts that the student may pass.")
     else:
-        st.error(
-            "### FAIL\nThe student may need additional academic support."
-        )
-
-    st.caption(
-        "Note: This is an ML-based prediction, not a guaranteed academic result."
-    )
+        st.error("FAIL")
+        st.write("The model predicts that the student may not pass.")
 
 st.divider()
 
-st.caption("Student Performance Prediction | Machine Learning Project")
+st.caption("Powered by Machine Learning | Student Performance Prediction")
