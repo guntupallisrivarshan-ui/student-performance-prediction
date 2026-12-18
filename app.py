@@ -2,6 +2,7 @@
 import streamlit as st
 import pandas as pd
 import joblib
+import os
 
 # Page configuration
 st.set_page_config(
@@ -10,10 +11,15 @@ st.set_page_config(
     layout="centered"
 )
 
-# Load trained model
+# Load model safely using app.py folder path
 @st.cache_resource
 def load_model():
-    return joblib.load("student_performance_model.pkl")
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    model_path = os.path.join(
+        base_dir,
+        "student_performance_model.pkl"
+    )
+    return joblib.load(model_path)
 
 model = load_model()
 
@@ -26,11 +32,6 @@ st.markdown("""
 h1 {
     text-align: center;
     color: #173b68;
-}
-.subtitle {
-    text-align: center;
-    color: #64748b;
-    font-size: 17px;
 }
 .stButton button {
     width: 100%;
@@ -45,8 +46,11 @@ h1 {
 
 # Header
 st.title("🎓 Student Performance Predictor")
+
 st.markdown(
-    '<p class="subtitle">Predict student academic performance using Machine Learning</p>',
+    "<p style='text-align:center;color:gray;'>"
+    "Predict student academic performance using Machine Learning"
+    "</p>",
     unsafe_allow_html=True
 )
 
@@ -54,7 +58,7 @@ st.divider()
 
 st.subheader("Enter Student Details")
 
-# Five input features
+# Five input fields
 age = st.number_input(
     "1. Student Age",
     min_value=15,
@@ -116,4 +120,7 @@ if st.button("Predict Student Performance"):
 
 st.divider()
 
-st.caption("Powered by Machine Learning | Student Performance Prediction")
+st.caption(
+    "Powered by Machine Learning | Student Performance Prediction"
+)
+
